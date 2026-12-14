@@ -3,31 +3,40 @@
 # Add steps that build, run tests, deploy, and more:
 # https://aka.ms/yaml
 
+
 trigger:
-- main
+  - main
 
 pool:
-  vmImage: ado-agent-vm
+  name: Default
+  demands:
+    - Agent.Name -equals ado-agent-vm
 
 variables:
-  dockerRegistryServiceConnection: 'd5c9146f-97c2-4318-b1db-41f09cfd2f9d'
-  containerRegistory: 'gsklbareg.azurecr.io'
+  containerRegistry: 'gsklbareg.azurecr.io'
   repository: 'ac-image'
-  dockerfilePath: '$(Build.SourceDirectory)/Dockerfile'
-  buildContext: '$(Build.SourceDirectory)'
+  dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
+  buildContext: '$(Build.SourcesDirectory)'
   tag: '$(Build.BuildId)'
 
 stages:
   - stage: buildstage
-    displayName: this is buildstage
+    displayName: 'Docker Build and Push Stage'
+
     jobs:
       - job: buildjob
-        displayName: this is buildtage
+        displayName: 'Build and Push Docker Image'
+
         steps:
+          - checkout: self
+
           - task: Docker@2
+            displayName: 'Build and Push Image to ACR'
             inputs:
               containerRegistry: 'devops to acr'
-              repository: 'gsklbareg.azurecr.io'
+              repository: '$(repository)'
               command: 'buildAndPush'
-              Dockerfile: 'dockerfilePath'
-              buildContext: 'build.context'
+              Dockerfile: '$(dockerfilePath)'
+              buildContext: '$(buildContext)'
+              tags: |
+                $(tag)
