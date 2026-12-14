@@ -7,7 +7,7 @@ trigger:
 - main
 
 pool:
-  vmImage: Default
+  vmImage: 'windows-latest'
 
 variables:
   dockerRegistryServiceConnection: 'd1bceb77-2204-4a19-810b-7c69ddf68913'
@@ -27,10 +27,10 @@ stages:
         steps:
            - task: Docker@2
              inputs:
-               containerRegistry: 'acr -service connection'
-               repository: 'gsklbareg.azurecr.io'
+               containerRegistry: 'devops to acr'
+               repository: 'novalis-naresh'
                command: 'buildAndPush'
-               Dockerfile: 'dockerFilePath'
-               buildContext: 'build.context'
+               Dockerfile: '**/Dockerfile'
+           
                
 
