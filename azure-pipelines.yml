@@ -7,7 +7,7 @@ trigger:
 - main
 
 pool:
-  vmImage: ubuntu-latest
+  vmImage: Default
 
 variables:
   dockerRegistryServiceConnection: 'd1bceb77-2204-4a19-810b-7c69ddf68913'
