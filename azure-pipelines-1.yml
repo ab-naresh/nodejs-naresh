@@ -1,0 +1,33 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+trigger:
+- main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  dockerRegistryServiceConnection: 'd5c9146f-97c2-4318-b1db-41f09cfd2f9d'
+  containerRegistory: 'gsklbareg.azurecr.io'
+  repository: 'ac-image'
+  dockerfilePath: '$(Build.SourceDirectory)/Dockerfile'
+  buildContext: '$(Build.SourceDirectory)'
+  tag: '$(Build.BuildId)'
+
+stages:
+  - stage: buildstage
+    displayName: this is buildstage
+    jobs:
+      - job: buildjob
+        displayName: this is buildtage
+        steps:
+          - task: Docker@2
+            inputs:
+              containerRegistry: 'devops to acr'
+              repository: 'gsklbareg.azurecr.io'
+              command: 'buildAndPush'
+              Dockerfile: 'dockerfilePath'
+              buildContext: 'build.context'
