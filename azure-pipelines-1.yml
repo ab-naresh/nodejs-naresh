@@ -7,7 +7,7 @@ trigger:
 - main
 
 pool:
-  vmImage: ubuntu-latest
+  vmImage: ado-agent-vm
 
 variables:
   dockerRegistryServiceConnection: 'd5c9146f-97c2-4318-b1db-41f09cfd2f9d'
