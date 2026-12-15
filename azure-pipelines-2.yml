@@ -13,7 +13,7 @@ variables:
   dockerRegistryServiceConnection: '22257f61-a64b-4a01-abc6-aa15db88d53e'
   containerRegistry: 'acrtesting1'
   repository: 'novalis'
-  dockerFilePath: '$(Build.SourcesDirectory)/DockerFile'
+  dockerFilePath: '$(Build.SourcesDirectory)/Dockerfile'
   buildContext: '$(Build.SourcesDirectory)'
   tag: '$(Build.BuildId)'
   kubernetsServiceConnection: 'aks-testing1'
