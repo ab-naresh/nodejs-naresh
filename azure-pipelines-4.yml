@@ -1,0 +1,34 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+trigger:
+- main
+
+pool:
+  name: agent-naresh
+
+variables:
+  dockerRegistryServiceConnection: '549b2b4f-7f10-4042-a7e2-16a0f5d6235a'
+  containerRegistry: 'offinregistry.azurecr.io'
+  repository: 'docker'
+  dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
+  buildContext: '$(Build.SourcesDirectory)'
+  tags: '$(Build.BuildId)'
+  aksServiceConnection: 'dev-aks'
+  namespace: 'ns-working-n'
+
+stages:
+  - stage: Build
+    displayName: 'This is build stage'
+    jobs:
+      - job: buildjobs
+        displayName: 'Image build and push job'
+        steps:
+          - task: Docker@2
+            displayName: 'Build and push image'
+            inputs:
+              containerRegistry: '$(dockerRegistryServiceConnection)'
+              repository: '$(repository)'
+              command: 'buildAndPush'
