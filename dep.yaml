@@ -1,0 +1,115 @@
+# 1. Workload Namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ns-working-n
+---
+# 2. Ingress Namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ingress-ns
+---
+# 3. Application Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: docker-app-deployment
+  namespace: ns-working-n
+  labels:
+    app: docker-app
+spec:
+  replicas: 10
+  selector:
+    matchLabels:
+      app: docker-app-replica
+  template:
+    metadata:
+      labels:
+        app: docker-app
+    spec:
+      containers:
+        - name: docker-app-c
+          image: offinregistry.azurecr.io/docker:latest
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+---
+# 4. ClusterIP Service (Internal routing for Ingress)
+apiVersion: v1
+kind: Service
+metadata:
+  name: docker-app-clusterip
+  namespace: ns-working-n
+spec:
+  type: ClusterIP
+  selector:
+    app: docker-app-c
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+---
+# 5. LoadBalancer Service (External IP exposure)
+apiVersion: v1
+kind: Service
+metadata:
+  name: docker-app-lb
+  namespace: ns-working-n
+spec:
+  type: LoadBalancer
+  selector:
+    app: docker-app
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+---
+# 6. Cert-Manager ClusterIssuer (Cluster-wide TLS Issuer)
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    server: https://letsencrypt.org
+    email: <YOUR_EMAIL@EXAMPLE.COM>
+    privateKeySecretRef:
+      name: letsencrypt-prod-key
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: nginx
+---
+# 7. Ingress Resource (Routes external domain traffic + auto-TLS)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: docker-app-ingress
+  namespace: ingress-ns
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - gsk.com
+      secretName: docker-app-tls-secret
+  rules:
+    - host: gsk.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: docker-app-clusterip
+                port:
+                  number: 80
