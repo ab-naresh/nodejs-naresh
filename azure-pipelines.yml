@@ -36,6 +36,6 @@ stages:
                Dockerfile: '$(dockerFilePath)'
                buildContext: '$(buildContext)'
                tags: |
-                 '$(tag)'
+                 $(tag)
                
 
