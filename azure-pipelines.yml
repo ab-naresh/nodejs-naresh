@@ -15,7 +15,7 @@ variables:
   repository: 'docker'
   dockerFilePath: '$(Build.sourcesDirectory)/Dockerfile'
   buildContext: '$(Build.SourcesDirectory)'
-  tag: '$(Build.BuildId)'
+  tags: '$(Build.BuildId)'
   aksName: 'offline-aks'
   namespace: 'ns-working-n'
 
@@ -35,7 +35,7 @@ stages:
                command: 'buildAndPush'
                Dockerfile: '$(dockerFilePath)'
                buildContext: '$(buildContext)'
-               tags: |
-                 $(tag)
+               tag: |
+                  $(tags)
                
 
