@@ -3,8 +3,7 @@
 # Add steps that build, run tests, deploy, and more:
 # https://aka.ms/yaml
 
-trigger:
-- main
+
 
 pool:
   name: agent-naresh
@@ -32,3 +31,37 @@ stages:
               containerRegistry: '$(dockerRegistryServiceConnection)'
               repository: '$(repository)'
               command: 'buildAndPush'
+              Dockerfile: '$(dockerfilePath)'
+              buildContext: '$(buildContext)'
+              tags: '$(tags)'
+
+  - stage: Deploy
+    displayName: 'Deploy to AKS'
+    dependsOn: Build
+    pool:
+      name: agent-naresh
+    jobs:
+      - deployment: DeployToAKS
+        displayName: 'Deploy to AKS'
+        environment: 'dev'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+
+                - task: KubectlInstaller@0
+                  displayName: 'Install Kubectl'
+                  inputs:
+                    kubectlVersion: 'latest'
+
+                - task: KubernetesManifest@1
+                  displayName: 'Deploy to Kubernetes'
+                  inputs:
+                    action: 'deploy'
+                    connectionType: 'kubernetesServiceConnection'
+                    kubernetesServiceConnection: '$(aksServiceConnection)'
+                    namespace: '$(namespace)'
+                    manifests: 'dep.yaml'
+                    containers: '$(containerRegistry)/$(repository):$(tags)'
+
