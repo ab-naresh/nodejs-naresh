@@ -1,16 +1,4 @@
-# 1. Workload Namespace
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: ns-working-n
----
-# 2. Ingress Namespace
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: ingress-ns
----
-# 3. Application Deployment
+# 1. Application Deployment
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -19,17 +7,17 @@ metadata:
   labels:
     app: docker-app
 spec:
-  replicas: 10
+  replicas: 2
   selector:
     matchLabels:
-      app: docker-app-replica
+      app: docker-app
   template:
     metadata:
       labels:
         app: docker-app
     spec:
       containers:
-        - name: docker-app-c
+        - name: docker-app
           image: offinregistry.azurecr.io/docker:latest
           ports:
             - containerPort: 80
@@ -41,7 +29,7 @@ spec:
               cpu: "250m"
               memory: "256Mi"
 ---
-# 4. ClusterIP Service (Internal routing for Ingress)
+# 2. ClusterIP Service
 apiVersion: v1
 kind: Service
 metadata:
@@ -50,13 +38,13 @@ metadata:
 spec:
   type: ClusterIP
   selector:
-    app: docker-app-c
+    app: docker-app
   ports:
     - protocol: TCP
       port: 80
       targetPort: 80
 ---
-# 5. LoadBalancer Service (External IP exposure)
+# 3. LoadBalancer Service
 apiVersion: v1
 kind: Service
 metadata:
@@ -71,28 +59,12 @@ spec:
       port: 80
       targetPort: 80
 ---
-# 6. Cert-Manager ClusterIssuer (Cluster-wide TLS Issuer)
-apiVersion: cert-manager.io/v1
-kind: ClusterIssuer
-metadata:
-  name: letsencrypt-prod
-spec:
-  acme:
-    server: https://letsencrypt.org
-    email: <YOUR_EMAIL@EXAMPLE.COM>
-    privateKeySecretRef:
-      name: letsencrypt-prod-key
-    solvers:
-      - http01:
-          ingress:
-            ingressClassName: nginx
----
-# 7. Ingress Resource (Routes external domain traffic + auto-TLS)
+# 4. Ingress Resource
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: docker-app-ingress
-  namespace: ingress-ns
+  namespace: ns-working-n
   annotations:
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
