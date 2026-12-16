@@ -13,7 +13,7 @@ variables:
   dockerRegistryServiceConnection: '549b2b4f-7f10-4042-a7e2-16a0f5d6235a'
   containerRegistry: 'offinregistry.azurecr.io'
   repository: 'docker'
-  dockerFilePath: '$(Build.sourcesDirectory)/Dockerfile'
+  dockerfilePath: '$(Build.sourcesDirectory)/Dockerfile'
   buildContext: '$(Build.SourcesDirectory)'
   tags: '$(Build.BuildId)'
   aksName: 'offline-aks'
@@ -27,15 +27,18 @@ stages:
         displayName: image build and push job
 
         steps:
-           
+
            - task: Docker@2
              inputs:
                containerRegistry: 'docker'
-               repository: '$(docker)'
+               repository: '$(repository)'
                command: 'buildAndPush'
-               Dockerfile: '$(dockerFilePath)'
+               Dockerfile: '$(dockerfilePath)'
                buildContext: '$(buildContext)'
-               tag: |
-                  $(tags)
+               tags: '$(tags)'
+        
+
+
+            
                
 
