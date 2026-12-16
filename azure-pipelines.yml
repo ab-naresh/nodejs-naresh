@@ -7,15 +7,17 @@ trigger:
 - main
 
 pool:
-  vmImage: 'ado-agent-vm'
+  name: agent-naresh
 
 variables:
-  dockerRegistryServiceConnection: 'd1bceb77-2204-4a19-810b-7c69ddf68913'
-  containerRegistry: 'gsklbareg.azurecr.io'
-  repository: 'novalis-naresh'
+  dockerRegistryServiceConnection: '549b2b4f-7f10-4042-a7e2-16a0f5d6235a'
+  containerRegistry: 'offinregistry.azurecr.io'
+  repository: 'docker'
   dockerFilePath: '$(Build.sourcesdDirector)/Dockerfile'
   buildContext: '$(Build.SourcesDirectory)'
   tag: '$(Build.BuildId)'
+  aksName: 'offline-aks'
+  namespace: 'ns-working-n'
 
 stages:
   - stage:
@@ -25,12 +27,14 @@ stages:
         displayName: image build and push job
 
         steps:
+           
            - task: Docker@2
              inputs:
-               containerRegistry: 'devops to acr'
-               repository: 'novalis-naresh'
+               containerRegistry: 'docker'
+               repository: '$(docker)'
                command: 'buildAndPush'
-               Dockerfile: '**/Dockerfile'
-           
+               Dockerfile: '$(dockerFilePath)'
+               buildContext: '$(buildContext)'
+               tags: '$(tag)'
                
 
