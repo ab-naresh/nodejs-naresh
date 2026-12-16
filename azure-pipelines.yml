@@ -13,7 +13,7 @@ variables:
   dockerRegistryServiceConnection: '549b2b4f-7f10-4042-a7e2-16a0f5d6235a'
   containerRegistry: 'offinregistry.azurecr.io'
   repository: 'docker'
-  dockerFilePath: '$(Build.sourcesdDirector)/Dockerfile'
+  dockerFilePath: '$(Build.sourcesDirector)/Dockerfile'
   buildContext: '$(Build.SourcesDirectory)'
   tag: '$(Build.BuildId)'
   aksName: 'offline-aks'
