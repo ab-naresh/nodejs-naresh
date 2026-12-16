@@ -13,32 +13,55 @@ variables:
   dockerRegistryServiceConnection: '549b2b4f-7f10-4042-a7e2-16a0f5d6235a'
   containerRegistry: 'offinregistry.azurecr.io'
   repository: 'docker'
-  dockerfilePath: '$(Build.sourcesDirectory)/Dockerfile'
+  dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
   buildContext: '$(Build.SourcesDirectory)'
   tags: '$(Build.BuildId)'
-  aksName: 'offline-aks'
+  aksServiceConnection: 'dev-aks'
   namespace: 'ns-working-n'
 
 stages:
-  - stage:
-    displayName: this is build stage 
+  - stage: Build
+    displayName: 'This is build stage'
     jobs:
       - job: buildjobs
-        displayName: image build and push job
-
+        displayName: 'Image build and push job'
         steps:
+          - task: Docker@2
+            displayName: 'Build and push image'
+            inputs:
+              containerRegistry: '$(dockerRegistryServiceConnection)'
+              repository: '$(repository)'
+              command: 'buildAndPush'
+              Dockerfile: '$(dockerfilePath)'
+              buildContext: '$(buildContext)'
+              tags: '$(tags)'
 
-           - task: Docker@2
-             inputs:
-               containerRegistry: 'docker'
-               repository: '$(repository)'
-               command: 'buildAndPush'
-               Dockerfile: '$(dockerfilePath)'
-               buildContext: '$(buildContext)'
-               tags: '$(tags)'
-        
+  - stage: Deploy
+    displayName: 'Deploy to AKS'
+    dependsOn: Build
+    pool:
+      name: agent-naresh
+    jobs:
+      - deployment: DeployToAKS
+        displayName: 'Deploy to AKS'
+        environment: 'dev'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
 
+                - task: KubectlInstaller@0
+                  displayName: 'Install Kubectl'
+                  inputs:
+                    kubectlVersion: 'latest'
 
-            
-               
-
+                - task: KubernetesManifest@1
+                  displayName: 'Deploy to Kubernetes'
+                  inputs:
+                    action: 'deploy'
+                    connectionType: 'kubernetesServiceConnection'
+                    kubernetesServiceConnection: '$(aksServiceConnection)'
+                    namespace: '$(namespace)'
+                    manifests: 'dep.yaml'
+                    containers: '$(containerRegistry)/$(repository):$(tags)'
